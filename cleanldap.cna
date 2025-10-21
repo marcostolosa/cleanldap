@@ -1,0 +1,35 @@
+##
+## Copyright 2025 Google LLC
+## 
+## Licensed under the Apache License, Version 2.0 (the "License");
+## you may not use this file except in compliance with the License.
+## You may obtain a copy of the License at
+## 
+##   https://www.apache.org/licenses/LICENSE-2.0
+## 
+## Unless required by applicable law or agreed to in writing, software
+## distributed under the License is distributed on an "AS IS" BASIS,
+## WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+## See the License for the specific language governing permissions and
+## limitations under the License.
+##
+
+alias cleanldap {
+   $handle1 = openf(script_resource("cleanldap.o"));
+   $data2   = readb($handle1, -1);
+   closef($handle);
+   
+   # pack our arguments
+   # Z: DC Hostname ("dc01.example.com")
+   # Z: LDAP query ("(objectClass=*)")
+   # Z: Comma separated list of LDAP attributes ("samaccountname,distinguishedName,cn") <- if empty, collect all
+   # Z: Base DN ("DC=example,DC=com") <- if empty, parse from hostname
+   # Z: Max elements per pull ("25") <- wide char b/c XML, if empty default to 25, max 256
+   $args3 = bof_pack($1, "ZZZZZ", $2, $3, $4, $5, $6);
+   
+   # announce what we're doing
+   btask($1, "Running LDAP Query over AD WS");
+   
+   # execute it.
+   beacon_inline_execute($1, $data2, "go", $args3);
+}
